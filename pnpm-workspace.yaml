@@ -1,0 +1,7 @@
+# Install-script policy. See "Dependency build scripts" in AGENTS.md.
+# No dependency needs its install script: each ships prebuilt binaries
+# (better-sqlite3 in its own prebuilds/, esbuild and @parcel/watcher via platform packages).
+allowBuilds:
+  '@parcel/watcher': false
+  better-sqlite3: false
+  esbuild: false
