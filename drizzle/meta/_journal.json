@@ -8,6 +8,76 @@
       "when": 1795751016489,
       "tag": "0000_create_books",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795972924960,
+      "tag": "0001_create_expense_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795972925996,
+      "tag": "0002_expense_sharing_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796021913493,
+      "tag": "0003_create_shared_expenses",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796021943979,
+      "tag": "0004_shared_expense_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796034391272,
+      "tag": "0005_create_shared_settlements",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796034392225,
+      "tag": "0006_shared_settlement_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796037845174,
+      "tag": "0007_create_habits",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796037845830,
+      "tag": "0008_habit_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796056399656,
+      "tag": "0009_create_expense_tracker",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796056495537,
+      "tag": "0010_expense_tracker_default_categories",
+      "breakpoints": true
     }
   ]
 }

@@ -1,14 +1,24 @@
 import { useColorScheme } from 'react-native';
 
-import { darkColors, lightColors, type ColorPalette } from './colors';
+import {
+  darkAvatarColors,
+  darkColors,
+  lightAvatarColors,
+  lightColors,
+  type AvatarColor,
+  type ColorPalette,
+} from './colors';
 
 export interface Theme {
   isDark: boolean;
   colors: ColorPalette;
+  avatarColors: readonly AvatarColor[];
 }
 
 /** Resolves the color palette from the Android system light/dark setting. */
 export function useTheme(): Theme {
   const isDark = useColorScheme() === 'dark';
-  return { isDark, colors: isDark ? darkColors : lightColors };
+  return isDark
+    ? { isDark, colors: darkColors, avatarColors: darkAvatarColors }
+    : { isDark, colors: lightColors, avatarColors: lightAvatarColors };
 }

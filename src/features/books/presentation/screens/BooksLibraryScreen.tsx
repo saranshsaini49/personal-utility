@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
-import { Button } from '@/shared/components/Button';
+import { layout, spacing } from '@/core/theme';
+import { AppText } from '@/shared/components/AppText';
+import { FloatingActionButton } from '@/shared/components/FloatingActionButton';
 import { LoadingView } from '@/shared/components/LoadingView';
 import { MessageView } from '@/shared/components/MessageView';
-import { Screen } from '@/shared/components/Screen';
+import { BELOW_HEADER_EDGES, Screen } from '@/shared/components/Screen';
+import { SearchField } from '@/shared/components/SearchField';
 
 import type { BookSummary } from '../../domain/models/book';
 import { BookListItem } from '../components/BookListItem';
@@ -15,10 +17,17 @@ import { useBookList } from '../hooks/useBookQueries';
 import { bookRoutes } from '../routes';
 
 const keyExtractor = (book: BookSummary) => String(book.id);
+const Separator = () => <View style={styles.separator} />;
+
+function countLabel(count: number, searching: boolean): string {
+  if (searching) {
+    return count === 1 ? '1 result' : `${count} results`;
+  }
+  return count === 1 ? '1 book' : `${count} books`;
+}
 
 export function BooksLibraryScreen() {
   const router = useRouter();
-  const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const { state, retry } = useBookList(search);
 
@@ -29,39 +38,32 @@ export function BooksLibraryScreen() {
     [openBook],
   );
 
-  const hasQuery = search.trim().length > 0;
+  const query = search.trim();
+  const searching = query.length > 0;
+  // The empty library has its own "Add your first book" action, so the FAB would repeat it.
+  const isEmptyLibrary = state.status === 'ready' && state.data.length === 0 && !searching;
 
   return (
-    <Screen edges={['left', 'right', 'bottom']} padded={false}>
-      <View style={styles.toolbar}>
-        <TextInput
+    <Screen edges={BELOW_HEADER_EDGES} padded={false}>
+      <View style={styles.search}>
+        <SearchField
           accessibilityLabel="Search books by title or author"
           placeholder="Search title or author"
-          placeholderTextColor={colors.textSecondary}
           value={search}
           onChangeText={setSearch}
-          autoCorrect={false}
-          returnKeyType="search"
-          clearButtonMode="while-editing"
-          style={[
-            styles.search,
-            {
-              color: colors.textPrimary,
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-            },
-          ]}
         />
-        <Button label="Add book" onPress={addBook} />
       </View>
 
       {state.status === 'loading' ? <LoadingView label="Loading books" /> : null}
 
       {state.status === 'error' ? (
         <MessageView
+          icon="alert-circle-outline"
+          tone="danger"
           title="Something went wrong"
           message={BOOK_ERROR_MESSAGES.load}
           actionLabel="Try again"
+          actionIcon="refresh"
           onAction={retry}
         />
       ) : null}
@@ -71,40 +73,53 @@ export function BooksLibraryScreen() {
           data={state.data}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
+          ItemSeparatorComponent={Separator}
           contentContainerStyle={state.data.length === 0 ? styles.emptyContent : styles.content}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          ListHeaderComponent={
+            state.data.length > 0 ? (
+              <AppText variant="caption" tone="muted" style={styles.count}>
+                {countLabel(state.data.length, searching)}
+              </AppText>
+            ) : undefined
+          }
           ListEmptyComponent={
-            hasQuery ? (
+            searching ? (
               <MessageView
+                icon="book-search-outline"
                 title="No matching books"
-                message={`Nothing matches "${search.trim()}". Try a different title or author.`}
+                message={`Nothing matches "${query}". Try a different title or author.`}
               />
             ) : (
               <MessageView
+                icon="bookshelf"
                 title="No books yet"
                 message="Add a book to start tracking your reading. Everything stays on this device."
                 actionLabel="Add your first book"
+                actionIcon="plus"
                 onAction={addBook}
               />
             )
           }
         />
       ) : null}
+
+      {state.status === 'ready' && !isEmptyLibrary ? (
+        <FloatingActionButton label="Add book" icon="plus" onPress={addBook} />
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  toolbar: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   search: {
-    flex: 1,
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 16,
+    paddingHorizontal: layout.screenPaddingX,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
   },
-  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
+  content: { paddingHorizontal: layout.screenPaddingX, paddingBottom: layout.fabClearance },
   emptyContent: { flexGrow: 1 },
+  count: { marginBottom: spacing.sm },
+  separator: { height: spacing.md },
 });

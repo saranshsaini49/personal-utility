@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
-import { reportBooksError } from '../errors';
+import { reportDevError } from '../feedback';
 
 export type RequestState<T> =
   { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' };
@@ -24,7 +24,7 @@ export function useLatestRequest<T>(request: () => Promise<T>, context: string) 
         setState({ status: 'ready', data });
       }
     } catch (error) {
-      reportBooksError(context, error);
+      reportDevError(context, error);
       if (id === latest.current) {
         setState({ status: 'error' });
       }
@@ -42,5 +42,8 @@ export function useLatestRequest<T>(request: () => Promise<T>, context: string) 
     void run();
   }, [run]);
 
-  return { state, retry };
+  /** Re-runs the request but keeps showing the current data until the new result arrives. */
+  const refresh = run;
+
+  return { state, retry, refresh };
 }

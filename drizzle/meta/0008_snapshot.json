@@ -1,0 +1,1012 @@
+{
+  "id": "b2afc813-63d2-43d8-9808-7a2233a1ff16",
+  "prevId": "65bbcbc4-1046-4cc2-883c-88d0ba2bf8bc",
+  "version": "6",
+  "dialect": "sqlite",
+  "tables": {
+    "books": {
+      "name": "books",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author": {
+          "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "total_pages": {
+          "name": "total_pages",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "current_page": {
+          "name": "current_page",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "books_updated_at_idx": {
+          "name": "books_updated_at_idx",
+          "columns": [
+            "updated_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "books_title_not_blank": {
+          "name": "books_title_not_blank",
+          "value": "length(trim(\"books\".\"title\")) > 0"
+        },
+        "books_total_pages_valid": {
+          "name": "books_total_pages_valid",
+          "value": "typeof(\"books\".\"total_pages\") = 'integer' AND \"books\".\"total_pages\" > 0"
+        },
+        "books_current_page_valid": {
+          "name": "books_current_page_valid",
+          "value": "typeof(\"books\".\"current_page\") = 'integer' AND \"books\".\"current_page\" >= 0 AND \"books\".\"current_page\" <= \"books\".\"total_pages\""
+        }
+      }
+    },
+    "expense_group_members": {
+      "name": "expense_group_members",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "expense_group_members_unique": {
+          "name": "expense_group_members_unique",
+          "columns": [
+            "group_id",
+            "person_id"
+          ],
+          "isUnique": true
+        },
+        "expense_group_members_person_idx": {
+          "name": "expense_group_members_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "expense_group_members_group_id_expense_groups_id_fk": {
+          "name": "expense_group_members_group_id_expense_groups_id_fk",
+          "tableFrom": "expense_group_members",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "tableTo": "expense_groups",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "expense_group_members_person_id_people_id_fk": {
+          "name": "expense_group_members_person_id_people_id_fk",
+          "tableFrom": "expense_group_members",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "tableTo": "people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "expense_groups": {
+      "name": "expense_groups",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "end_date": {
+          "name": "end_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "expense_groups_archived_updated_idx": {
+          "name": "expense_groups_archived_updated_idx",
+          "columns": [
+            "is_archived",
+            "updated_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "expense_groups_name_not_blank": {
+          "name": "expense_groups_name_not_blank",
+          "value": "length(trim(\"expense_groups\".\"name\")) > 0"
+        },
+        "expense_groups_description_not_blank": {
+          "name": "expense_groups_description_not_blank",
+          "value": "\"expense_groups\".\"description\" IS NULL OR length(trim(\"expense_groups\".\"description\")) > 0"
+        },
+        "expense_groups_start_date_valid": {
+          "name": "expense_groups_start_date_valid",
+          "value": "\"expense_groups\".\"start_date\" IS NULL OR date(\"expense_groups\".\"start_date\") IS \"expense_groups\".\"start_date\""
+        },
+        "expense_groups_end_date_valid": {
+          "name": "expense_groups_end_date_valid",
+          "value": "\"expense_groups\".\"end_date\" IS NULL OR date(\"expense_groups\".\"end_date\") IS \"expense_groups\".\"end_date\""
+        },
+        "expense_groups_date_range": {
+          "name": "expense_groups_date_range",
+          "value": "\"expense_groups\".\"start_date\" IS NULL OR \"expense_groups\".\"end_date\" IS NULL OR \"expense_groups\".\"end_date\" >= \"expense_groups\".\"start_date\""
+        },
+        "expense_groups_is_archived_bool": {
+          "name": "expense_groups_is_archived_bool",
+          "value": "\"expense_groups\".\"is_archived\" IN (0, 1)"
+        }
+      }
+    },
+    "people": {
+      "name": "people",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_self": {
+          "name": "is_self",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "people_name_key_unique": {
+          "name": "people_name_key_unique",
+          "columns": [
+            "name_key"
+          ],
+          "isUnique": true
+        },
+        "people_single_self": {
+          "name": "people_single_self",
+          "columns": [
+            "is_self"
+          ],
+          "where": "\"people\".\"is_self\" = 1",
+          "isUnique": true
+        },
+        "people_archived_name_idx": {
+          "name": "people_archived_name_idx",
+          "columns": [
+            "is_archived",
+            "name_key"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "people_name_not_blank": {
+          "name": "people_name_not_blank",
+          "value": "length(trim(\"people\".\"name\")) > 0"
+        },
+        "people_name_key_not_blank": {
+          "name": "people_name_key_not_blank",
+          "value": "length(\"people\".\"name_key\") > 0"
+        },
+        "people_is_self_bool": {
+          "name": "people_is_self_bool",
+          "value": "\"people\".\"is_self\" IN (0, 1)"
+        },
+        "people_is_archived_bool": {
+          "name": "people_is_archived_bool",
+          "value": "\"people\".\"is_archived\" IN (0, 1)"
+        },
+        "people_self_not_archived": {
+          "name": "people_self_not_archived",
+          "value": "NOT (\"people\".\"is_self\" = 1 AND \"people\".\"is_archived\" = 1)"
+        }
+      }
+    },
+    "shared_expense_payers": {
+      "name": "shared_expense_payers",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "expense_id": {
+          "name": "expense_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_paise": {
+          "name": "amount_paise",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "shared_expense_payers_unique": {
+          "name": "shared_expense_payers_unique",
+          "columns": [
+            "expense_id",
+            "person_id"
+          ],
+          "isUnique": true
+        },
+        "shared_expense_payers_person_idx": {
+          "name": "shared_expense_payers_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "shared_expense_payers_expense_id_shared_expenses_id_fk": {
+          "name": "shared_expense_payers_expense_id_shared_expenses_id_fk",
+          "tableFrom": "shared_expense_payers",
+          "columnsFrom": [
+            "expense_id"
+          ],
+          "tableTo": "shared_expenses",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "shared_expense_payers_person_id_people_id_fk": {
+          "name": "shared_expense_payers_person_id_people_id_fk",
+          "tableFrom": "shared_expense_payers",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "tableTo": "people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "shared_expense_payers_amount_valid": {
+          "name": "shared_expense_payers_amount_valid",
+          "value": "typeof(\"shared_expense_payers\".\"amount_paise\") = 'integer' AND \"shared_expense_payers\".\"amount_paise\" > 0"
+        }
+      }
+    },
+    "shared_expense_shares": {
+      "name": "shared_expense_shares",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "expense_id": {
+          "name": "expense_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person_id": {
+          "name": "person_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_paise": {
+          "name": "amount_paise",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "split_value": {
+          "name": "split_value",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "shared_expense_shares_unique": {
+          "name": "shared_expense_shares_unique",
+          "columns": [
+            "expense_id",
+            "person_id"
+          ],
+          "isUnique": true
+        },
+        "shared_expense_shares_person_idx": {
+          "name": "shared_expense_shares_person_idx",
+          "columns": [
+            "person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "shared_expense_shares_expense_id_shared_expenses_id_fk": {
+          "name": "shared_expense_shares_expense_id_shared_expenses_id_fk",
+          "tableFrom": "shared_expense_shares",
+          "columnsFrom": [
+            "expense_id"
+          ],
+          "tableTo": "shared_expenses",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "shared_expense_shares_person_id_people_id_fk": {
+          "name": "shared_expense_shares_person_id_people_id_fk",
+          "tableFrom": "shared_expense_shares",
+          "columnsFrom": [
+            "person_id"
+          ],
+          "tableTo": "people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "shared_expense_shares_amount_valid": {
+          "name": "shared_expense_shares_amount_valid",
+          "value": "typeof(\"shared_expense_shares\".\"amount_paise\") = 'integer' AND \"shared_expense_shares\".\"amount_paise\" >= 0"
+        },
+        "shared_expense_shares_split_value_valid": {
+          "name": "shared_expense_shares_split_value_valid",
+          "value": "\"shared_expense_shares\".\"split_value\" IS NULL OR (typeof(\"shared_expense_shares\".\"split_value\") = 'integer' AND \"shared_expense_shares\".\"split_value\" > 0)"
+        }
+      }
+    },
+    "shared_expenses": {
+      "name": "shared_expenses",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_paise": {
+          "name": "amount_paise",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expense_date": {
+          "name": "expense_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "split_method": {
+          "name": "split_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "shared_expenses_group_date_idx": {
+          "name": "shared_expenses_group_date_idx",
+          "columns": [
+            "group_id",
+            "expense_date",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "shared_expenses_group_id_expense_groups_id_fk": {
+          "name": "shared_expenses_group_id_expense_groups_id_fk",
+          "tableFrom": "shared_expenses",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "tableTo": "expense_groups",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "shared_expenses_description_not_blank": {
+          "name": "shared_expenses_description_not_blank",
+          "value": "length(trim(\"shared_expenses\".\"description\")) > 0"
+        },
+        "shared_expenses_amount_valid": {
+          "name": "shared_expenses_amount_valid",
+          "value": "typeof(\"shared_expenses\".\"amount_paise\") = 'integer' AND \"shared_expenses\".\"amount_paise\" > 0"
+        },
+        "shared_expenses_date_valid": {
+          "name": "shared_expenses_date_valid",
+          "value": "date(\"shared_expenses\".\"expense_date\") IS \"shared_expenses\".\"expense_date\""
+        },
+        "shared_expenses_notes_not_blank": {
+          "name": "shared_expenses_notes_not_blank",
+          "value": "\"shared_expenses\".\"notes\" IS NULL OR length(trim(\"shared_expenses\".\"notes\")) > 0"
+        },
+        "shared_expenses_split_method_valid": {
+          "name": "shared_expenses_split_method_valid",
+          "value": "\"shared_expenses\".\"split_method\" IN ('equal', 'exact', 'percent', 'shares')"
+        }
+      }
+    },
+    "shared_settlements": {
+      "name": "shared_settlements",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "group_id": {
+          "name": "group_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "from_person_id": {
+          "name": "from_person_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "to_person_id": {
+          "name": "to_person_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_paise": {
+          "name": "amount_paise",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settlement_date": {
+          "name": "settlement_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "shared_settlements_group_date_idx": {
+          "name": "shared_settlements_group_date_idx",
+          "columns": [
+            "group_id",
+            "settlement_date",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "shared_settlements_from_idx": {
+          "name": "shared_settlements_from_idx",
+          "columns": [
+            "from_person_id"
+          ],
+          "isUnique": false
+        },
+        "shared_settlements_to_idx": {
+          "name": "shared_settlements_to_idx",
+          "columns": [
+            "to_person_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "shared_settlements_group_id_expense_groups_id_fk": {
+          "name": "shared_settlements_group_id_expense_groups_id_fk",
+          "tableFrom": "shared_settlements",
+          "columnsFrom": [
+            "group_id"
+          ],
+          "tableTo": "expense_groups",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "shared_settlements_from_person_id_people_id_fk": {
+          "name": "shared_settlements_from_person_id_people_id_fk",
+          "tableFrom": "shared_settlements",
+          "columnsFrom": [
+            "from_person_id"
+          ],
+          "tableTo": "people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "shared_settlements_to_person_id_people_id_fk": {
+          "name": "shared_settlements_to_person_id_people_id_fk",
+          "tableFrom": "shared_settlements",
+          "columnsFrom": [
+            "to_person_id"
+          ],
+          "tableTo": "people",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "shared_settlements_amount_valid": {
+          "name": "shared_settlements_amount_valid",
+          "value": "typeof(\"shared_settlements\".\"amount_paise\") = 'integer' AND \"shared_settlements\".\"amount_paise\" > 0"
+        },
+        "shared_settlements_distinct_people": {
+          "name": "shared_settlements_distinct_people",
+          "value": "\"shared_settlements\".\"from_person_id\" <> \"shared_settlements\".\"to_person_id\""
+        },
+        "shared_settlements_date_valid": {
+          "name": "shared_settlements_date_valid",
+          "value": "date(\"shared_settlements\".\"settlement_date\") IS \"shared_settlements\".\"settlement_date\""
+        },
+        "shared_settlements_notes_not_blank": {
+          "name": "shared_settlements_notes_not_blank",
+          "value": "\"shared_settlements\".\"notes\" IS NULL OR length(trim(\"shared_settlements\".\"notes\")) > 0"
+        }
+      }
+    },
+    "habit_completions": {
+      "name": "habit_completions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "habit_id": {
+          "name": "habit_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "completed_on": {
+          "name": "completed_on",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "habit_completions_unique": {
+          "name": "habit_completions_unique",
+          "columns": [
+            "habit_id",
+            "completed_on"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "habit_completions_habit_id_habits_id_fk": {
+          "name": "habit_completions_habit_id_habits_id_fk",
+          "tableFrom": "habit_completions",
+          "columnsFrom": [
+            "habit_id"
+          ],
+          "tableTo": "habits",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "habit_completions_date_valid": {
+          "name": "habit_completions_date_valid",
+          "value": "date(\"habit_completions\".\"completed_on\") IS \"habit_completions\".\"completed_on\""
+        }
+      }
+    },
+    "habits": {
+      "name": "habits",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "schedule_days": {
+          "name": "schedule_days",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_archived": {
+          "name": "is_archived",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "habits_archived_name_idx": {
+          "name": "habits_archived_name_idx",
+          "columns": [
+            "is_archived",
+            "name"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "habits_name_not_blank": {
+          "name": "habits_name_not_blank",
+          "value": "length(trim(\"habits\".\"name\")) > 0"
+        },
+        "habits_description_not_blank": {
+          "name": "habits_description_not_blank",
+          "value": "\"habits\".\"description\" IS NULL OR length(trim(\"habits\".\"description\")) > 0"
+        },
+        "habits_schedule_valid": {
+          "name": "habits_schedule_valid",
+          "value": "typeof(\"habits\".\"schedule_days\") = 'integer' AND \"habits\".\"schedule_days\" BETWEEN 1 AND 127"
+        },
+        "habits_start_date_valid": {
+          "name": "habits_start_date_valid",
+          "value": "date(\"habits\".\"start_date\") IS \"habits\".\"start_date\""
+        },
+        "habits_is_archived_bool": {
+          "name": "habits_is_archived_bool",
+          "value": "\"habits\".\"is_archived\" IN (0, 1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

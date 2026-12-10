@@ -17,7 +17,11 @@ module.exports = {
       rootDir: __dirname,
       roots: ['<rootDir>/tests'],
       testPathIgnorePatterns: ['/node_modules/', '<rootDir>/tests/integration/'],
-      moduleNameMapper,
+      moduleNameMapper: {
+        ...moduleNameMapper,
+        // Native module; tests drive its Android dialog through this mock.
+        '^@react-native-community/datetimepicker$': '<rootDir>/tests/mocks/datetimepicker.ts',
+      },
     },
     {
       displayName: 'sqlite-integration',

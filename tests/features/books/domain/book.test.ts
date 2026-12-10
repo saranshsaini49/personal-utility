@@ -1,4 +1,5 @@
 import {
+  clampPage,
   displayPercent,
   progressPercent,
   readingStatus,
@@ -49,5 +50,14 @@ describe('remainingPages', () => {
     expect(remainingPages(progress(0, 300))).toBe(300);
     expect(remainingPages(progress(120, 300))).toBe(180);
     expect(remainingPages(progress(300, 300))).toBe(0);
+  });
+});
+
+describe('clampPage', () => {
+  it('keeps pages within 0..totalPages and drops fractions', () => {
+    expect(clampPage(-1, 300)).toBe(0);
+    expect(clampPage(150, 300)).toBe(150);
+    expect(clampPage(301, 300)).toBe(300);
+    expect(clampPage(12.7, 300)).toBe(12);
   });
 });

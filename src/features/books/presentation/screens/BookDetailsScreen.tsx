@@ -1,21 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
+import { borderWidth, layout, spacing, useTheme } from '@/core/theme';
+import { AppText } from '@/shared/components/AppText';
 import { Button } from '@/shared/components/Button';
-import { Screen } from '@/shared/components/Screen';
+import { InlineNotice } from '@/shared/components/InlineNotice';
+import { BELOW_HEADER_EDGES, Screen } from '@/shared/components/Screen';
+import { confirmDestructive, notify } from '@/shared/feedback';
 
 import { useBooksRepository } from '../../data/useBooksRepository';
-import {
-  displayPercent,
-  READING_STATUS_LABELS,
-  readingStatus,
-  remainingPages,
-  type Book,
-} from '../../domain/models/book';
+import { readingStatus, type Book } from '../../domain/models/book';
 import { BookGate } from '../components/BookGate';
-import { BookProgress } from '../components/BookProgress';
+import { ReadingProgressPanel } from '../components/ReadingProgressPanel';
 import { BOOK_ERROR_MESSAGES, reportBooksError } from '../errors';
 import { useBook } from '../hooks/useBookQueries';
 import { bookRoutes } from '../routes';
@@ -25,7 +22,7 @@ export function BookDetailsScreen({ bookId }: { bookId: number | null }) {
   const { state, retry } = useBook(bookId);
 
   return (
-    <Screen edges={['left', 'right', 'bottom']} padded={false}>
+    <Screen edges={BELOW_HEADER_EDGES} padded={false}>
       <BookGate
         state={state}
         onRetry={retry}
@@ -42,97 +39,91 @@ function BookDetails({ book }: { book: Book }) {
   const { colors } = useTheme();
   const repository = useBooksRepository();
   const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const deleteBook = async () => {
     setDeleting(true);
+    setDeleteError(null);
     try {
       await repository.remove(book.id);
+      notify('Book deleted');
       router.dismissTo(bookRoutes.library);
     } catch (error) {
       reportBooksError('delete book', error);
       setDeleting(false);
-      Alert.alert('Delete failed', BOOK_ERROR_MESSAGES.delete);
+      setDeleteError(BOOK_ERROR_MESSAGES.delete);
     }
   };
 
   const confirmDelete = () =>
-    Alert.alert(
-      'Delete this book?',
-      `"${book.title}" and its reading progress will be removed from this device. This cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => void deleteBook() },
-      ],
-    );
+    confirmDestructive({
+      title: 'Delete this book?',
+      message: `"${book.title}" and its reading progress will be removed from this device. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      onConfirm: () => void deleteBook(),
+    });
 
-  const stats = [
-    { label: 'Status', value: READING_STATUS_LABELS[readingStatus(book)] },
-    { label: 'Current page', value: String(book.currentPage) },
-    { label: 'Total pages', value: String(book.totalPages) },
-    { label: 'Remaining pages', value: String(remainingPages(book)) },
-    { label: 'Progress', value: `${displayPercent(book)}%` },
-  ];
+  const completed = readingStatus(book) === 'completed';
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <View style={styles.heading}>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
+        <AppText accessibilityRole="header" variant="screenTitle">
           {book.title}
-        </Text>
-        <Text style={[styles.author, { color: colors.textSecondary }]}>
+        </AppText>
+        <AppText variant="body" tone={book.author ? 'secondary' : 'muted'}>
           {book.author ?? 'Author not added'}
-        </Text>
+        </AppText>
       </View>
 
-      <BookProgress currentPage={book.currentPage} totalPages={book.totalPages} />
-
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {stats.map((stat) => (
-          <View key={stat.label} style={styles.statRow}>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{stat.label}</Text>
-            <Text style={[styles.statValue, { color: colors.textPrimary }]}>{stat.value}</Text>
-          </View>
-        ))}
-      </View>
-
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Notes</Text>
-        <Text
-          style={[styles.notes, { color: book.notes ? colors.textPrimary : colors.textSecondary }]}
-        >
-          {book.notes ?? 'No notes yet.'}
-        </Text>
-      </View>
-
-      <View style={styles.actions}>
+      <View style={styles.progress}>
+        <ReadingProgressPanel currentPage={book.currentPage} totalPages={book.totalPages} />
         <Button
           label="Update progress"
+          icon={completed ? 'bookmark-check-outline' : 'bookmark-outline'}
           onPress={() => router.push(bookRoutes.progress(book.id))}
           disabled={deleting}
         />
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="sectionTitle">Notes</AppText>
+        <AppText variant="body" tone={book.notes ? 'primary' : 'muted'} selectable={!!book.notes}>
+          {book.notes ?? 'No notes yet.'}
+        </AppText>
+      </View>
+
+      <View style={[styles.manage, { borderTopColor: colors.divider }]}>
+        {deleteError ? <InlineNotice tone="danger" message={deleteError} /> : null}
         <Button
           label="Edit book"
-          variant="secondary"
+          variant="outline"
+          icon="pencil-outline"
           onPress={() => router.push(bookRoutes.edit(book.id))}
           disabled={deleting}
         />
-        <Button label="Delete book" variant="danger" onPress={confirmDelete} busy={deleting} />
+        <Button
+          label="Delete book"
+          variant="destructive"
+          icon="trash-can-outline"
+          onPress={confirmDelete}
+          busy={deleting}
+          accessibilityHint="Asks for confirmation before deleting"
+        />
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 24, gap: 24 },
-  heading: { gap: 4 },
-  title: { fontSize: 26, fontWeight: '700' },
-  author: { fontSize: 16 },
-  card: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 6 },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10 },
-  statLabel: { fontSize: 15 },
-  statValue: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  section: { gap: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: '700' },
-  notes: { fontSize: 15, lineHeight: 22 },
-  actions: { gap: 12 },
+  content: {
+    paddingHorizontal: layout.screenPaddingX,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxxl,
+    gap: layout.sectionGap,
+  },
+  heading: { gap: spacing.xs },
+  progress: { gap: spacing.md },
+  section: { gap: spacing.sm },
+  manage: { gap: spacing.sm, borderTopWidth: borderWidth.hairline, paddingTop: spacing.xl },
 });

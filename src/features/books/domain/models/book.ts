@@ -59,3 +59,8 @@ export function displayPercent(progress: ReadingProgress): number {
 export function remainingPages({ currentPage, totalPages }: ReadingProgress): number {
   return Math.max(totalPages - currentPage, 0);
 }
+
+/** Keeps a page within 0..totalPages. For steppers, which must never produce invalid progress. */
+export function clampPage(page: number, totalPages: number): number {
+  return Math.min(Math.max(Math.trunc(page), 0), totalPages);
+}

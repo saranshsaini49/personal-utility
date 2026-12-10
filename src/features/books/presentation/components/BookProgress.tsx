@@ -1,55 +1,40 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { useTheme, type ColorPalette } from '@/core/theme';
+import { spacing } from '@/core/theme';
+import { AppText } from '@/shared/components/AppText';
 import { ProgressBar } from '@/shared/components/ProgressBar';
 
-import {
-  displayPercent,
-  READING_STATUS_LABELS,
-  readingStatus,
-  type ReadingStatus,
-} from '../../domain/models/book';
-
-function statusColor(status: ReadingStatus, colors: ColorPalette): string {
-  switch (status) {
-    case 'completed':
-      return colors.success;
-    case 'reading':
-      return colors.accent;
-    case 'not-started':
-      return colors.textSecondary;
-  }
-}
+import { displayPercent, readingStatus } from '../../domain/models/book';
+import { READING_STATUS_STYLE } from '../readingStatusStyle';
 
 interface BookProgressProps {
   currentPage: number;
   totalPages: number;
 }
 
-/** Status badge, "current / total pages", percentage and progress bar. */
+/** Compact progress for list rows: "120 / 300 pages", percentage and a thin bar. */
 export const BookProgress = memo(function BookProgress({
   currentPage,
   totalPages,
 }: BookProgressProps) {
-  const { colors } = useTheme();
-  const status = readingStatus({ currentPage, totalPages });
-  const percent = displayPercent({ currentPage, totalPages });
-  const color = statusColor(status, colors);
+  const progress = { currentPage, totalPages };
+  const percent = displayPercent(progress);
+  const { progressColor } = READING_STATUS_STYLE[readingStatus(progress)];
 
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <View style={[styles.badge, { borderColor: color }]}>
-          <Text style={[styles.badgeText, { color }]}>{READING_STATUS_LABELS[status]}</Text>
-        </View>
-        <Text style={[styles.pages, { color: colors.textSecondary }]}>
-          {currentPage} / {totalPages} pages · {percent}%
-        </Text>
+        <AppText variant="caption" tone="secondary" style={styles.tabular}>
+          {currentPage} / {totalPages} pages
+        </AppText>
+        <AppText variant="label" style={styles.tabular}>
+          {percent}%
+        </AppText>
       </View>
       <ProgressBar
         value={currentPage / totalPages}
-        color={color}
+        color={progressColor}
         accessibilityLabel={`${percent}% read`}
       />
     </View>
@@ -57,9 +42,7 @@ export const BookProgress = memo(function BookProgress({
 });
 
 const styles = StyleSheet.create({
-  container: { gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  badge: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  pages: { fontSize: 13, fontVariant: ['tabular-nums'], flexShrink: 1, textAlign: 'right' },
+  container: { gap: spacing.sm },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  tabular: { fontVariant: ['tabular-nums'] },
 });

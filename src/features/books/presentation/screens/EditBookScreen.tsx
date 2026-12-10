@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
-import { Screen } from '@/shared/components/Screen';
+import { BELOW_HEADER_EDGES, Screen } from '@/shared/components/Screen';
+import { notify } from '@/shared/feedback';
 
 import { useBooksRepository } from '../../data/useBooksRepository';
 import type { BookUpdateInput } from '../../domain/models/book';
@@ -22,13 +23,14 @@ export function EditBookScreen({ bookId }: { bookId: number | null }) {
       if (bookId === null || (await repository.update(bookId, input)) === null) {
         throw new Error(BOOK_ERROR_MESSAGES.missing);
       }
+      notify('Changes saved');
       router.back();
     },
     [bookId, repository, router],
   );
 
   return (
-    <Screen edges={['left', 'right', 'bottom']} padded={false}>
+    <Screen edges={BELOW_HEADER_EDGES} padded={false}>
       <BookGate
         state={state}
         onRetry={retry}

@@ -45,3 +45,5 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
 export function toSummary({ id, title, author, totalPages, currentPage }: Book): BookSummary {
   return { id, title, author, totalPages, currentPage };
 }
+
+export { doubleTap, renderScreen } from '../../../helpers/screen';

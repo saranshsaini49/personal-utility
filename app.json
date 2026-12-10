@@ -25,6 +25,13 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "plugins": ["expo-router", "expo-sqlite", "expo-system-ui", "./plugins/withFastGradleBuild"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-system-ui",
+      "./plugins/withFastGradleBuild",
+      "@react-native-community/datetimepicker",
+      "expo-font"
+    ]
   }
 }

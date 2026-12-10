@@ -6,7 +6,14 @@ Read this file before changing the project. It applies to every AI-assisted chan
 
 Personal Utility is a personal, long-term Android app made of independent utility modules (Books, Finance, Habits and others to come). Each module is a self-contained feature. The app is single-user, local-first and fully usable offline.
 
-Current state: the Books module (MVP 1) is implemented: library with search, add, details, edit, delete and reading progress. No other modules exist yet. Do not add features unless asked.
+Current state:
+
+- **Books (MVP 1):** library with search, add, details, edit, delete and reading progress.
+- **Expense Sharing:** phase 1 covers self identity, people, groups and memberships. Phase 2 covers expenses with multiple payers, four split methods, history, details, edit and delete. Phase 3 adds derived balances and suggested payments. Phase 4 adds recorded payments (settlements) with history, edit and delete.
+- **Habit Tracker, phase 1:** habits with daily or weekday schedules, today's checklist, completion history, streaks, completion rate and weekly history.
+- **Expense Tracker (MVP):** personal income and expenses with categories, a monthly dashboard, searchable and filterable history, category management and monthly category budgets. Independent of Expense Sharing.
+
+Do not add features unless asked.
 
 ## 2. Technology stack
 
@@ -54,8 +61,14 @@ src/
     domain/           Types, validation and business rules. No React, no DB.
     presentation/     Screens, components and hooks for this feature.
   shared/             Code reused by 2+ features.
-    components/       Generic UI: Screen, Button, TextField, ProgressBar, FormLayout,
-                      LoadingView, MessageView. Reuse these before writing new controls.
+    components/       Design System v1 components (see "Design system" below).
+    feedback.ts       notify() toasts, confirmDestructive() dialogs, reportDevError().
+    money.ts          Integer-paise parsing and formatting (parseRupees, formatRupees).
+    dates.ts          Local "YYYY-MM-DD" day helpers.
+    names.ts          normalizeName / nameKey for duplicate-name checks.
+    search.ts         containsPattern for LIKE ... ESCAPE '\' searches.
+    routeParams.ts    parseRouteId / firstParam for Expo Router params.
+    hooks/            useLatestRequest (focus-aware loading), useSubmission (submit guard).
     hooks/            Generic hooks.
     types/            Generic types.
 drizzle/              Generated SQL migrations and migrations.js. Do not edit by hand.
@@ -96,7 +109,38 @@ Other conventions:
 - Never log sensitive information (personal data, database contents, tokens). Logs and error screens show stages, counts and table names only.
 - Do not run expensive work on the JS thread. Paginate large reads and avoid long synchronous loops in render paths.
 - Avoid unnecessary re-renders. Use `FlatList` for long lists.
-- Style with `StyleSheet.create` and theme colors from `useTheme()`. Support light and dark mode.
+- Style with `StyleSheet.create`, tokens and theme colors (see "Design system"). Support light and dark mode.
+
+### Design system (v1)
+
+All UI uses the tokens and shared components. Do not write literal font sizes, spacing, radii or hex colors in screens.
+
+- **Tokens** (`@/core/theme`):
+  - `spacing`: a 4-point scale.
+  - `layout`: screen padding, section and stack gaps, card padding, `fabClearance`.
+  - `typography`: variants `metric`, `display`, `screenTitle`, `sectionTitle`, `cardTitle`, `body`, `bodySmall`, `label`, `button`, `caption`, `tag`. Nothing smaller than 12.
+  - `radius`, `borderWidth`, `iconSize`, `elevation` (`raised`, `floating`) and `touchTarget` (48).
+- **Colors** come from `useTheme().colors` as semantic roles (`primary`, `primarySoft`, `textSecondary`, `textMuted`, `danger`, `dangerSoft`, ...). Every role exists in light and dark. Add a role to both palettes rather than a one-off color.
+- **Components** (`@/shared/components/*`):
+  - Text and icons: `AppText` (variant + tone, instead of bare `<Text>`) and `Icon` (Material Community Icons only, decorative).
+  - Buttons:
+    - `Button`, with variants `primary` (one per screen), `secondary`, `outline`, `text` (Cancel) and `destructive`.
+    - `IconButton`, which needs an `accessibilityLabel`.
+    - `FloatingActionButton`, for a list screen's create action.
+  - Inputs: `TextField` (required/optional marking, hint, error, focus state, `ref` for "next" chaining), `SearchField`, `DateField` (native date dialog with a clear button) and `SegmentedControl` (Active / Archived style filters).
+  - Surfaces and status: `Card` (bordered and flat, never nested), `Badge` (status, with a text label and not color alone), `ProgressBar`.
+  - Lists and people: `ListRow` (leading, title and subtitle, trailing; checkbox role via `checked`), `Checkmark`, and `Avatar` (initials, color from `useTheme().avatarColors` picked by a stable id, so renaming keeps the color).
+  - Layout: `Screen` (use `BELOW_HEADER_EDGES` under the native header) and `FormLayout` (keyboard-safe scrolling with an `actions` slot).
+  - States: `MessageView` (empty, error and not-found, with an icon and optional action), `LoadingView`, `InlineNotice` (inline info, success or danger) and `RequestGate` (loading, error and not-found for one loaded record).
+- **Feedback** (`@/shared/feedback`):
+  - Success: `notify('Book added')` shows an Android toast.
+  - Errors: show them inline with `InlineNotice` or field errors, never only in a toast.
+  - Irreversible actions: use `confirmDestructive`. Do not confirm harmless actions.
+- **Interaction rules:**
+  - Async submits use `busy` on the button plus a synchronous `useRef` in-flight guard, because two taps in one frame both pass a state check. See `BookForm`.
+  - Forms chain the keyboard "next" key and focus the first invalid field.
+  - Screen titles live in the native header (`app/_layout.tsx`).
+- `src/core/ui` may not import `src/shared`, so it uses tokens directly.
 - Import order and formatting are enforced by ESLint and Prettier. Run `pnpm format` before finishing.
 
 ## 6. Database
@@ -126,8 +170,103 @@ Other conventions:
 - `data/`: `<name>.schema.ts`, `<name>.repository.ts` (a `create<Name>Repository(db)` factory returning domain types, with a row-to-domain mapper), and `use<Name>Repository.ts`, the only place that calls `useDatabase`.
 - `domain/models/`: types and derived values (e.g. reading status, progress). Derived values are computed, never stored.
 - `domain/validation/`: form-text to input validators that return `{ ok, value } | { ok, errors }` with user-readable messages. Create and Edit share them, and share one form component.
-- `presentation/hooks/`: data hooks. Books uses `useLatestRequest`, which re-queries on screen focus so edits made on other screens show on return, and ignores stale responses. Move it to `src/shared/hooks` when a second feature needs it, instead of copying it.
+- `presentation/hooks/`: data hooks built on `@/shared/hooks/useLatestRequest`. It re-queries on screen focus, so edits made on other screens show on return, and it ignores stale responses. Render its state with `@/shared/components/RequestGate` (loading, error with retry, not found).
+- Forms submit through `@/shared/hooks/useSubmission`, which blocks double taps and keeps the lock after success while the screen navigates away.
+- Multi-row writes run in `db.transaction((tx) => ...)`. Drizzle's SQLite transactions are **synchronous**: use `.get()`, `.all()` and `.run()` inside and never `await`. See `groups.repository.ts`.
+- Business-rule failures are thrown as typed errors with a code (e.g. `SharingError('duplicate-name')`). Screens map the code to a message. Translate SQLite constraint and trigger messages in the data layer (`dbErrors.ts`), never in the UI.
 - Screens show loading, error (with retry) and empty or not-found states. They never show raw SQLite errors.
+
+### Expense Sharing data rules
+
+- **Tables:** `people`, `expense_groups` and `expense_group_members`. People are global and reused across groups, never copied per group.
+- **Self identity:**
+  - Exactly one `people.is_self = 1` row represents the device owner. A partial unique index allows at most one.
+  - It is created by first-use setup, can be renamed and never changes its id.
+  - Self cannot be archived (CHECK constraint) and is a member of every group (trigger plus repository).
+  - Future expense calculations use this row as "you".
+- **Names:** unique by `name_key` (case-folded, whitespace-collapsed), including archived people. A clash is reported as `duplicate-name`. The UI tells the user to restore the archived person rather than create a duplicate.
+- **Deletion:**
+  - People and groups are archived, never deleted. Foreign keys use `ON DELETE RESTRICT`.
+  - Removing a member deletes only the membership row.
+  - Archived people stay in their existing groups but cannot be added to new ones.
+  - Archived groups are fully read-only until restored.
+- **Database guarantees:** migration `0002_expense_sharing_rules.sql` is hand-written (`drizzle-kit generate --custom`). It holds triggers for the archive and self rules. Any future rebuild of these tables must recreate them.
+- **Dates:** group dates are `YYYY-MM-DD` calendar-day strings, validated by CHECK (`date(x) IS x`, where `IS` makes a NULL from malformed input fail). They are picked with the native date dialog, never typed.
+
+### Expenses (Expense Sharing phase 2)
+
+- **Tables:**
+  - `shared_expenses`: amount, date, method and notes.
+  - `shared_expense_payers`: who paid and how much.
+  - `shared_expense_shares`: what each person owes, plus the raw `split_value` they entered.
+- **Columns:**
+  - All amounts are INTEGER paise, enforced with `CHECK typeof = 'integer'`.
+  - `split_value` is stored for faithful editing: paise for exact, basis points for percent (100% = 10000), integer shares for shares, NULL for equal.
+- **Deletion:** payer and share rows CASCADE with their expense. People and groups RESTRICT.
+- **Transactions:** create, update and delete run in one transaction. Update replaces the payer and share rows. Before commit, the repository re-reads the stored rows and requires that payers and shares each sum to the amount (`unbalanced` otherwise).
+- **Triggers (`0004`):**
+  - Payers and participants must be members of the expense's group.
+  - Archived groups' expenses are read-only.
+  - An expense cannot change group.
+  - A member who appears on any of the group's expenses cannot be removed (`member-has-expenses`).
+- **Archived people** can't be newly picked. They may stay on an expense they were already on.
+- **Splitting** (`domain/split.ts`, integers only):
+  - Equal, percent and shares use the largest-remainder method. Everyone gets floor(total × weight / Σweights). The leftover paise (fewer than the number of people) go one each to the largest remainders, with ties to the lower person id. That's deterministic and independent of names or selection order, and the result always sums exactly to the total.
+  - Exact must sum to the total, with no rounding.
+  - Percentages must sum to exactly 100.00%.
+- **Rupee parsing** is string-based (`parseRupees`), with at most 2 decimals and a ₹1 crore maximum.
+- **The form** shows live reconciliation from `previewExpense`. `validateExpense` uses the same parsing, so what the user sees matches what is saved.
+
+### Balances and settlements (Expense Sharing phases 3 and 4)
+
+- **`shared_settlements`** (migrations `0005` and `0006`): one row per recorded payment from one member to another.
+  - INTEGER paise greater than 0, and `from <> to`.
+  - Both people must be group members (trigger). Archived groups are read-only.
+  - A settlement can't change group, and a member who appears on a payment can't be removed from the group.
+  - `0006` adds that last trigger instead of editing `0004`.
+- **Net balance:** net = paid on expenses − share of expenses + payments sent − payments received. It is computed in `domain/balances.ts` from SQL sums. Nothing is stored.
+- **Suggestions** use the greedy algorithm: the largest creditor against the largest debtor, ties to the lower id. They are recomputed from the current nets, which always sum to zero.
+- **Any payment between two different members is valid**, including partial payments and overpayments. `previewSettlement` shows the before and after for both people. The form explains when a payment creates a credit or reverses a position, and asks for confirmation before saving.
+
+### Habits
+
+- **Tables** (migrations `0007` and `0008`):
+  - `habits`: `schedule_days` is a weekday bitmask with Monday = 1 and Sunday = 64 (CHECK 1–127), and `start_date` is a local day.
+  - `habit_completions`: one row per habit per local day, enforced by a UNIQUE(`habit_id`, `completed_on`) constraint.
+  - Habits are archived, never deleted.
+- **Triggers:** completions of archived habits are read-only, none can be dated before the start date, and they can't be moved.
+- **Days:** all days are `YYYY-MM-DD` local strings from `@/shared/dates`. Never use `new Date('YYYY-MM-DD')`, which parses as UTC.
+- **Completing** is idempotent (`ON CONFLICT DO NOTHING`), and undo deletes only that day. Only scheduled days from the start date to today can change.
+- **Stats** (`domain/stats.ts`) are derived and never stored:
+  - Only scheduled days count, and unscheduled days don't break a streak.
+  - A scheduled past day without a completion breaks it.
+  - Today is in progress: done extends the streak, while not yet done neither breaks it nor counts against the completion rate.
+  - Stats use the current schedule, so editing the schedule recalculates history.
+
+### Expense Tracker
+
+- **Folder:** `src/features/expense-tracker`, routes under `app/tracker/`. It shares no tables or code with Expense Sharing except the generic helpers in `@/shared` (money, names, search).
+- **Tables** (migrations `0009` and `0010`):
+  - `tracker_categories`: `name`, `name_key` (unique per `type`), `type` (`income` or `expense`), `is_archived`.
+  - `tracker_transactions`: `type`, `amount_paise` (INTEGER, 1 to ₹1 crore), `category_id`, `title`, `transaction_date` (local `YYYY-MM-DD`), `notes`.
+  - `tracker_budgets`: `category_id`, `category_type` (always `expense`), `month` (`YYYY-MM`, CHECK `date(month || '-01')`), `amount_paise`. UNIQUE(`month`, `category_id`).
+- **Composite foreign keys:** transactions reference `(category_id, type)` and budgets `(category_id, category_type)` against a unique `(id, type)` on categories. SQLite therefore rejects an expense in an income category and a budget on an income category. Both keys are `ON DELETE RESTRICT ON UPDATE RESTRICT`, so a used category can't be deleted or change type. The repository checks the same rules first and throws `TrackerError` codes. No triggers are needed.
+- **Default categories** are seeded by the hand-written migration `0010`. Migrations run once per database, so restarting never reseeds and renamed, archived or deleted defaults are never restored.
+- **Categories:** archived categories stay on existing transactions and budgets but can't be picked for new ones. A transaction being edited may keep its archived category, but can't move to a different archived one. Only unused categories can be deleted.
+- **Months:** a transaction counts in the month of its `transaction_date`, whatever day it was entered. A month is its first to last local day inclusive; queries compare ISO day strings, never timestamps.
+- **Summaries** are derived: one SQL `SUM` per (type, category) for the month, then `summarizeMonth` in `domain/summary.ts`. Nothing is stored. `toSafePaise` refuses any SQLite integer beyond 2^53 instead of rounding it.
+- **Budgets:** one per category per month, never carried over. Spending is the SUM of that category's expenses dated in the month. Status: within (< 80%), near (80% to 100% inclusive), over (> 100%). Percentages are integer basis points and not capped; only the progress bar is capped. Totals cover budgeted categories only; unbudgeted spending is reported separately.
+- **Correlated subqueries** (usage counts, budget spending) use explicit table aliases. Drizzle omits table names from column references in queries without joins, which silently turns `category_id = id` into a self-comparison.
+- **History** is newest day first, then newest id, and loads 50 rows at a time (the limit grows on scroll).
+
+### Money (applies to Expense Sharing phase 2 and Expense Tracker)
+
+- Store every amount as an **INTEGER of minor units** (INR in paise). Use a CHECK such as `typeof(amount) = 'integer'`.
+- Never use SQLite `REAL` or JavaScript floating-point arithmetic as the source of truth. Convert to rupees only for display.
+- Splits must sum exactly. Distribute any remainder paise deterministically, for example to the first participants in a stable order.
+- Record who paid in explicit payer rows and each person's share in participant split rows. Both reference `people.id` and `expense_groups.id`.
+- Balances and "who owes whom" are always **derived** from expenses and settlements, never stored as editable values.
+- Block removing a member, or archiving a group, that would orphan or silently change existing expenses. Add that check when expenses exist.
 
 ### Foreign-key policy
 
@@ -207,6 +346,7 @@ SQLite cannot alter some table definitions in place, and drizzle-kit may emit "c
 - Use stable releases. No `rc`, `beta` or `next` tags. `drizzle-orm` and `drizzle-kit` are pinned exactly on the stable 0.x line, because 0.x minors can break.
 - `eslint` stays on major 9 because `eslint-plugin-react` (via `eslint-config-expo`) crashes on ESLint 10. Revisit when upstream supports it.
 - `babel.config.js` names `babel-preset-expo`, so it is a direct dev dependency, and its peer `@babel/runtime` is a direct dependency (compiled app code imports its helpers). pnpm's isolated `node_modules` does not expose transitive packages to the project root. Without these, Babel cannot resolve them, and the failure can stay hidden behind Jest's transform cache. Do not remove them.
+- `@react-native-community/datetimepicker` (SDK-pinned) provides the native date dialog, used only through `@/shared/components/DateField`. Jest maps it to `tests/mocks/datetimepicker.ts`.
 - Do not add `react-native-web`; the app targets Android only.
 - Commit `pnpm-lock.yaml`.
 - After changing dependencies run `pnpm expo-doctor` and `pnpm exec expo install --check`.

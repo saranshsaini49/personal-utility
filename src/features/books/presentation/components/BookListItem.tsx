@@ -1,11 +1,19 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/core/theme';
+import { spacing } from '@/core/theme';
+import { AppText } from '@/shared/components/AppText';
+import { Card } from '@/shared/components/Card';
 
-import type { BookSummary } from '../../domain/models/book';
+import {
+  displayPercent,
+  READING_STATUS_LABELS,
+  readingStatus,
+  type BookSummary,
+} from '../../domain/models/book';
 
 import { BookProgress } from './BookProgress';
+import { ReadingStatusBadge } from './ReadingStatusBadge';
 
 interface BookListItemProps {
   book: BookSummary;
@@ -14,38 +22,43 @@ interface BookListItemProps {
 
 /** Memoized: only re-renders when its own book changes, not when the list re-renders. */
 export const BookListItem = memo(function BookListItem({ book, onPress }: BookListItemProps) {
-  const { colors } = useTheme();
+  const status = readingStatus(book);
+  const summary = [
+    book.title,
+    book.author,
+    READING_STATUS_LABELS[status],
+    `${displayPercent(book)}% read`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityHint="Opens the book details"
+    <Card
       onPress={() => onPress(book.id)}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border },
-        pressed && styles.pressed,
-      ]}
+      accessibilityLabel={summary}
+      accessibilityHint="Opens the book details"
+      style={styles.card}
     >
       <View style={styles.heading}>
-        <Text numberOfLines={2} style={[styles.title, { color: colors.textPrimary }]}>
-          {book.title}
-        </Text>
-        {book.author ? (
-          <Text numberOfLines={1} style={[styles.author, { color: colors.textSecondary }]}>
-            {book.author}
-          </Text>
-        ) : null}
+        <View style={styles.titles}>
+          <AppText variant="cardTitle" numberOfLines={2}>
+            {book.title}
+          </AppText>
+          {book.author ? (
+            <AppText variant="bodySmall" tone="secondary" numberOfLines={1}>
+              {book.author}
+            </AppText>
+          ) : null}
+        </View>
+        <ReadingStatusBadge status={status} />
       </View>
       <BookProgress currentPage={book.currentPage} totalPages={book.totalPages} />
-    </Pressable>
+    </Card>
   );
 });
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, gap: 14 },
-  pressed: { opacity: 0.7 },
-  heading: { gap: 2 },
-  title: { fontSize: 17, fontWeight: '700' },
-  author: { fontSize: 14 },
+  card: { gap: spacing.lg },
+  heading: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  titles: { flex: 1, gap: spacing.xxs },
 });

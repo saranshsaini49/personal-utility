@@ -85,7 +85,7 @@ function LoadingScreen() {
 
   return (
     <View style={[styles.loading, { backgroundColor: colors.background }]}>
-      <ActivityIndicator accessibilityLabel="Preparing your data" color={colors.accent} />
+      <ActivityIndicator accessibilityLabel="Preparing your data" color={colors.primary} />
     </View>
   );
 }
